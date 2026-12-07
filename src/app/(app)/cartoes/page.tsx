@@ -11,7 +11,7 @@ import { PageHeader, Card, CardHeader, Button, Money, Badge, Progress, Tabs, Emp
 import { MoneyInput } from "@/components/forms/fields";
 import { ChartCard, BarsChart, RankBars, C } from "@/components/charts";
 import { api, errorMessage } from "@/lib/client/api";
-import { formatDate, monthLabel, addMonthsToKey } from "@/lib/dates";
+import { formatDate, monthLabel, addMonthsToKey, monthTitle } from "@/lib/dates";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { BRAND_LABEL } from "@/lib/labels";
 import type { Invoice, InvoiceStatus } from "@/lib/finance/cards";
@@ -108,12 +108,12 @@ function CardsInner() {
       <Tabs className="mb-4" value={tab} onChange={setTab} items={[{ value: "invoice", label: "Faturas" }, { value: "purchases", label: "Histórico de compras", count: purchases.length }, { value: "installments", label: "Parcelas restantes", count: future.length }]} />
 
       {tab === "invoice" && (
-        <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
           <Card className="p-2 h-fit max-h-[520px] overflow-y-auto scroll-thin">
             {invoices.map((i) => (
               <button key={i.key} onClick={() => setInvKey(i.key)} className={cn("w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left", inv?.key === i.key ? "bg-surface-2" : "hover:bg-surface-2/60")}>
-                <div><p className="text-sm capitalize">{monthLabel(i.key)}</p><Badge tone={STATUS[i.status].tone}>{STATUS[i.status].label}{i.partial ? " · parcial" : ""}</Badge></div>
-                <Money value={i.total} className="text-sm" />
+                <div className="min-w-0"><p className="text-sm">{monthTitle(i.key)}</p><Badge tone={STATUS[i.status].tone}>{STATUS[i.status].label}{i.partial ? " · parcial" : ""}</Badge></div>
+                <Money value={i.total} className="text-sm whitespace-nowrap shrink-0" />
               </button>
             ))}
           </Card>
@@ -121,7 +121,7 @@ function CardsInner() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3 border-b border-border">
                 <div>
-                  <h3 className="font-semibold capitalize">Fatura de {monthLabel(inv.key)} <Badge tone={STATUS[inv.status].tone} className="ml-1">{STATUS[inv.status].label}</Badge></h3>
+                  <h3 className="font-semibold">Fatura de {monthLabel(inv.key)} <Badge tone={STATUS[inv.status].tone} className="ml-1">{STATUS[inv.status].label}</Badge></h3>
                   <p className="text-xs text-fg-3 mt-0.5">Fechamento {formatDate(inv.closing)} · Vencimento {formatDate(inv.due)}</p>
                 </div>
                 <div className="text-right">

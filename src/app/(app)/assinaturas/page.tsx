@@ -60,7 +60,7 @@ export default function SubscriptionsPage() {
                   <div className="flex-1 min-w-0">
                     <p className={cn("text-sm truncate", r.status === "cancelled" && "text-fg-3 line-through")}>{r.description}</p>
                     <p className="text-xs text-fg-3 truncate">
-                      {FREQUENCY_LABEL[r.frequency]}{r.frequency === "custom" ? ` (${r.interval_days} dias)` : ""} · {r.card_id ? `Cartão ${engine.cardName(r.card_id)}` : PAYMENT_METHOD_LABEL[r.payment_method] ?? r.payment_method}
+                      {FREQUENCY_LABEL[r.frequency]}{r.frequency === "custom" ? ` (${r.interval_days} dias)` : ""} · {r.card_id ? `Cartão: ${engine.cardName(r.card_id)}` : PAYMENT_METHOD_LABEL[r.payment_method] ?? r.payment_method}
                       {r.status === "active" ? ` · próxima ${formatDate(r.next_date)}${days >= 0 && days <= 7 ? ` (em ${days}d)` : ""}` : ""}
                       {r.renewal_date ? ` · renova ${formatDate(r.renewal_date)}` : ""}{r.cancelled_at ? ` · cancelada em ${formatDate(r.cancelled_at)}` : ""}
                     </p>

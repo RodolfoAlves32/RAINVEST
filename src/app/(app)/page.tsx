@@ -86,7 +86,7 @@ export default function DashboardPage() {
         <Stat label="Despesas do mês" icon={TrendingDown} tone="negative" value={<Money value={cur.expense} />} sub={<><Delta current={cur.expense} previous={prev.expense} invert />{cur.expenseExpected > cur.expense && <span className="block">Previsto: {formatMoney(cur.expenseExpected)}</span>}</>} />
       </div>
 
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 mb-6">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 mb-6">
         <Stat label="Resultado do mês" icon={Scale} value={<Money value={cur.result} tone="auto" signed />} sub={`Mês anterior: ${formatMoney(prev.result)}`} />
         <Stat label="Taxa de economia" icon={PiggyBank} value={<span className="num">{cur.income ? formatPercent(cur.savingsRate) : "—"}</span>} sub={prev.income ? `Anterior: ${formatPercent(prev.savingsRate)}` : "Sem receitas no mês anterior"} />
         <Stat label="Renda comprometida" icon={Percent} tone={engine.committedPct > 50 ? "warning" : undefined} value={<span className="num">{cur.incomeExpected ? formatPercent(engine.committedPct) : "—"}</span>} sub="Fixas + dívidas + faturas" />

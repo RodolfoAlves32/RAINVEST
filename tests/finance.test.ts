@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { parseMoney, splitInstallments, formatMoney } from "@/lib/money";
 import { addMonths, parseBRDate, formatDate, todayISO } from "@/lib/dates";
-import { invoiceKeyForPurchase, invoiceDates, planInstallments, buildInvoices, cardSummary, planRefund } from "@/lib/finance/cards";
+import { invoiceKeyForPurchase, invoiceDates, planInstallments, buildInvoices, cardSummary, planRefund, planAnticipation } from "@/lib/finance/cards";
 import { buildSchedule, presentValue } from "@/lib/finance/debts";
 import { accountBalances, flowEntries } from "@/lib/finance/ledger";
 import { computePosition } from "@/lib/finance/investments";
 import { nextOccurrence, monthlyEquivalent } from "@/lib/finance/recurrence";
-import { compoundGrowth, fixedIncome, regressiveIncomeTaxRate, requiredMonthly } from "@/lib/finance/simulators";
+import { compoundGrowth, effectiveMonthlyRate, fixedIncome, regressiveIncomeTaxRate, requiredMonthly } from "@/lib/finance/simulators";
 import { parseOFX, findDuplicate, applyMapping, guessMapping } from "@/lib/importers";
 import type { Account, Card, CardInstallment, CardPurchase, Investment, Transaction } from "@/lib/types";
 
@@ -87,6 +87,15 @@ describe("cartão de crédito", () => {
     expect(r.cancelIds).toEqual(["I2"]);
     expect(r.creditAmount).toBe(20000);
   });
+
+  it("antecipação move apenas parcelas futuras para a fatura aberta", () => {
+    const inst = planInstallments(60000, 6, "2026-12-10", card).map((p, i) => ({ id: `I${i}`, purchase_id: "P", card_id: "C", kind: "installment" as const, status: "active" as const, anticipated: false, original_invoice_month: null, ...p }));
+    // hoje 15/12 (após fechamento do dia 5): fatura aberta = 2027-01, que já contém a 1ª parcela
+    const r = planAnticipation(inst, inst.map((i) => i.id), card, "2026-12-15");
+    expect(r.targetInvoice).toBe("2027-01");
+    expect(r.moveIds).toEqual(["I1", "I2", "I3", "I4", "I5"]);
+    expect(r.total).toBe(50000);
+  });
 });
 
 describe("saldos", () => {
@@ -162,6 +171,18 @@ describe("recorrências e simuladores", () => {
     expect(f.taxRate).toBe(15);
     expect(f.netFinal).toBe(f.grossFinal - f.tax);
     expect(fixedIncome(100000, 0, 12, 24, true).tax).toBe(0);
+  });
+  it("renda fixa desconta IR regressivo só do rendimento", () => {
+    const r = fixedIncome(100000, 0, 12, 24, false);
+    expect(r.taxRate).toBe(15);
+    expect(r.grossFinal - r.contributed).toBe(r.grossInterest);
+    expect(r.tax).toBe(Math.round(r.grossInterest * 0.15));
+    expect(fixedIncome(100000, 0, 12, 24, true).tax).toBe(0);
+  });
+  it("custo efetivo considera tarifas descontadas", () => {
+    const s = buildSchedule(100000, 2, 12, "price", "2027-01-10");
+    expect(effectiveMonthlyRate(100000, s.map((x) => x.amount))).toBeCloseTo(2, 2);
+    expect(effectiveMonthlyRate(95000, s.map((x) => x.amount))).toBeGreaterThan(2.8);
   });
   it("aporte necessário", () => expect(requiredMonthly(0, 120000, 0, 12)).toBe(10000));
 });

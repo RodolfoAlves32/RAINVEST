@@ -112,7 +112,7 @@ body {
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .page-enter { animation: page-in .28s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
-@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 .overlay-in { animation: fade-in .15s ease both; }
 .dialog-in { animation: pop-in .18s cubic-bezier(.2,.7,.2,1) both; }

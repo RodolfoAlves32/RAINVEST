@@ -124,7 +124,7 @@ export function getDb(): Promise<Db> {
   if (!g.__raDb) {
     g.__raDb = (async () => {
       const url = process.env.DATABASE_URL;
-      const db = url ? await createPgDb(url) : await createPgliteDb(process.env.PGLITE_DIR === "memory" ? undefined : path.join(process.cwd(), process.env.PGLITE_DIR ?? "data/pglite"));
+      const db = url ? await createPgDb(url) : await createPgliteDb(process.env.PGLITE_DIR === "memory" ? undefined : path.resolve(/*turbopackIgnore: true*/ process.env.PGLITE_DIR ?? "data/pglite"));
       await runMigrations(db);
       return db;
     })();

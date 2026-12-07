@@ -8,7 +8,7 @@ import { useForms } from "@/components/forms/form-host";
 import { PageHeader, Card, Button, Money, Progress, Stat, EmptyState, RowMenu, useConfirm, cn } from "@/components/ui";
 import { ChartCard, BarsChart, C } from "@/components/charts";
 import { budgetRows, type BudgetLevel } from "@/lib/finance/planning";
-import { addMonthsToKey, monthLabel } from "@/lib/dates";
+import { addMonthsToKey, monthLabel, monthTitle } from "@/lib/dates";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { api, errorMessage, refreshData, request } from "@/lib/client/api";
 
@@ -49,7 +49,7 @@ export default function BudgetsPage() {
         actions={<><Button variant="secondary" onClick={() => copyFrom(addMonthsToKey(month, -1))}><Copy className="size-4" /> Copiar do mês anterior</Button><Button onClick={() => open({ type: "budget", month })}><Plus className="size-4" /> Orçamento</Button></>} />
       <div className="flex items-center gap-2 mb-4">
         <Button variant="secondary" size="icon" onClick={() => setMonth(addMonthsToKey(month, -1))} aria-label="Mês anterior">‹</Button>
-        <span className="w-44 text-center font-medium capitalize">{monthLabel(month)}</span>
+        <span className="w-44 text-center font-medium">{monthTitle(month)}</span>
         <Button variant="secondary" size="icon" onClick={() => setMonth(addMonthsToKey(month, 1))} aria-label="Próximo mês">›</Button>
         {isFuture && <span className="text-xs text-fg-3 ml-2">Planejamento de mês futuro</span>}
       </div>

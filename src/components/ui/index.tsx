@@ -206,7 +206,7 @@ export function Stat({ label, value, sub, icon: Icon, tone }: { label: string; v
   return (
     <Card className="p-4 flex flex-col gap-1.5 min-w-0">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12px] font-medium text-fg-3 uppercase tracking-wide truncate">{label}</span>
+        <span title={label} className="text-[12px] font-medium text-fg-3 uppercase tracking-wide truncate">{label}</span>
         {Icon && <Icon className={cn("size-4 shrink-0", tone === "positive" ? "text-positive" : tone === "negative" ? "text-negative" : tone === "warning" ? "text-warning" : "text-fg-3")} />}
       </div>
       <div className="text-xl font-semibold text-fg truncate">{value}</div>

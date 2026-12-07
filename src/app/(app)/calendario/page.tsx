@@ -7,7 +7,7 @@ import { useFinance } from "@/components/providers";
 import { useForms } from "@/components/forms/form-host";
 import { PageHeader, Card, Button, Tabs, Money, Badge, EmptyState, Modal, cn } from "@/components/ui";
 import { calendarEvents, CALENDAR_TYPE_LABEL, type CalendarEvent, type CalendarEventType } from "@/lib/finance/planning";
-import { addDays, addMonthsToKey, endOfMonth, formatDate, monthKey, monthLabel, startOfMonth, startOfWeek, WEEKDAYS_SHORT, type ISODate } from "@/lib/dates";
+import { addDays, addMonthsToKey, endOfMonth, formatDate, monthKey, monthLabel, startOfMonth, startOfWeek, WEEKDAYS_SHORT, type ISODate, monthTitle } from "@/lib/dates";
 import { TX_STATUS_LABEL } from "@/lib/labels";
 
 const TYPE_COLOR: Record<CalendarEventType, string> = {
@@ -29,7 +29,7 @@ export default function CalendarPage() {
   const byDay = new Map<string, CalendarEvent[]>();
   events.forEach((e) => byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]));
   const move = (n: number) => setAnchor(view === "month" ? `${addMonthsToKey(month, n)}-01` : addDays(anchor, n * (view === "week" ? 7 : 1)));
-  const title = view === "month" ? monthLabel(month) : view === "week" ? `${formatDate(from)} – ${formatDate(to)}` : formatDate(anchor);
+  const title = view === "month" ? monthTitle(month) : view === "week" ? `${formatDate(from)} – ${formatDate(to)}` : formatDate(anchor);
 
   function openEvent(e: CalendarEvent) {
     if (e.ref.kind === "transaction") {
@@ -61,7 +61,7 @@ export default function CalendarPage() {
         <Button variant="secondary" size="icon" onClick={() => move(-1)} aria-label="Anterior"><ChevronLeft className="size-4" /></Button>
         <Button variant="secondary" size="icon" onClick={() => move(1)} aria-label="Próximo"><ChevronRight className="size-4" /></Button>
         <Button variant="ghost" size="sm" onClick={() => setAnchor(engine.today)}>Hoje</Button>
-        <h2 className="text-base font-semibold capitalize ml-1">{title}</h2>
+        <h2 className="text-base font-semibold ml-1">{title}</h2>
         <Tabs className="ml-auto" value={view} onChange={setView} items={[{ value: "month", label: "Mês" }, { value: "week", label: "Semana" }, { value: "day", label: "Dia" }]} />
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-xs text-fg-3">

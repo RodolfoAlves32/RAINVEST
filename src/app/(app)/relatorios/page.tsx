@@ -52,7 +52,7 @@ function build(id: ReportId, e: Engine, f: Filters): ReportTable {
       }
       for (const p of data.cardPurchases) {
         if (!inRange(p.purchase_date) || (f.account && p.card_id !== f.account) || (f.category && p.category_id !== f.category) || (f.method && f.method !== "credit_card")) continue;
-        rows.push([formatDate(p.purchase_date), `${p.description}${p.installments > 1 ? ` (${p.installments}x)` : ""}`, "Compra no cartão", e.categoryName(p.category_id), `Cartão ${e.cardName(p.card_id)}`, p.status === "refunded" ? "Estornada" : "Ativa", -p.amount]);
+        rows.push([formatDate(p.purchase_date), `${p.description}${p.installments > 1 ? ` (${p.installments}x)` : ""}`, "Compra no cartão", e.categoryName(p.category_id), e.cardName(p.card_id), p.status === "refunded" ? "Estornada" : "Ativa", -p.amount]);
       }
       rows.sort((a, b) => String(a[0]).split("/").reverse().join("").localeCompare(String(b[0]).split("/").reverse().join("")));
       return { title: REPORTS.statement, subtitle: sub, columns: ["Data", "Descrição", "Tipo", "Categoria", "Conta / cartão", "Status", "Valor"], rows, moneyCols: [6] };
@@ -90,7 +90,7 @@ function build(id: ReportId, e: Engine, f: Filters): ReportTable {
     case "debts":
       return { title: REPORTS.debts, subtitle: `Posição em ${formatDate(e.today)}`, columns: ["Dívida", "Tipo", "Valor original", "Saldo devedor", "Taxa a.m.", "Pagas", "Restantes", "Próx. vencimento", "Custo total"], moneyCols: [2, 3, 8],
         rows: [...e.debts.map((d) => [d.debt.name, DEBT_TYPE_LABEL[d.debt.type], d.debt.original_amount, d.outstanding, formatPercent(d.debt.interest_rate, 2), d.paidCount, d.remainingCount, d.nextDue ? formatDate(d.nextDue.due_date) : "—", d.totalCost]),
-          ...e.cards.filter((c) => c.used > 0).map((c) => [`Cartão ${c.card.name}`, "Cartão de crédito", "", c.used, "—", "", "", c.openInvoice ? formatDate(c.openInvoice.due) : "—", ""])] };
+          ...e.cards.filter((c) => c.used > 0).map((c) => [c.card.name, "Cartão de crédito", "", c.used, "—", "", "", c.openInvoice ? formatDate(c.openInvoice.due) : "—", ""])] };
     case "budget": {
       const m = monthKey(f.to);
       return { title: REPORTS.budget, subtitle: monthLabel(m), columns: ["Categoria", "Planejado", "Utilizado", "Restante", "% consumido", "Projeção"], moneyCols: [1, 2, 3, 5],

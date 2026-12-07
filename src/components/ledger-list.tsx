@@ -7,7 +7,7 @@ import { useFinance } from "@/components/providers";
 import { useForms } from "@/components/forms/form-host";
 import { Card, Money, Badge, Input, Select, RowMenu, EmptyState, Button, useConfirm, cn } from "@/components/ui";
 import { api, errorMessage } from "@/lib/client/api";
-import { addMonthsToKey, endOfMonth, formatDate, monthLabel, startOfMonth, type ISODate } from "@/lib/dates";
+import { addMonthsToKey, endOfMonth, formatDate, monthLabel, startOfMonth, type ISODate, monthTitle } from "@/lib/dates";
 import { TX_KIND_LABEL, statusLabel, statusTone, PAYMENT_METHOD_LABEL } from "@/lib/labels";
 import type { CardPurchase, Transaction, TxKind } from "@/lib/types";
 
@@ -121,7 +121,7 @@ export function LedgerList({ scope, initialPeriod = "month" }: { scope: LedgerSc
             {period === "month" && (
               <div className="flex items-center gap-1">
                 <Button variant="secondary" size="icon" onClick={() => setMonth(addMonthsToKey(month, -1))} aria-label="Mês anterior">‹</Button>
-                <span className="w-36 text-center text-sm font-medium capitalize">{monthLabel(month)}</span>
+                <span className="w-36 text-center text-sm font-medium">{monthTitle(month)}</span>
                 <Button variant="secondary" size="icon" onClick={() => setMonth(addMonthsToKey(month, 1))} aria-label="Próximo mês">›</Button>
               </div>
             )}

@@ -6,7 +6,7 @@ import { PageHeader, Card, CardHeader, Tabs, Money, Field, Input, Stat, Badge, c
 import { MoneyInput } from "@/components/forms/fields";
 import { ChartCard, TrendChart, C } from "@/components/charts";
 import { defaultAssumptions, project, type ProjectionAssumptions, type Scenario } from "@/lib/finance/planning";
-import { addMonthsToKey, monthLabel, monthRange } from "@/lib/dates";
+import { addMonthsToKey, monthLabel, monthRange, monthTitle } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 
 export default function PlanningPage() {
@@ -64,7 +64,7 @@ export default function PlanningPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.month} className="border-b border-border/60">
-                  <td className="py-2 px-3 capitalize">{monthLabel(r.month)}{r.month === engine.currentMonth && <span className="text-[11px] text-fg-3"> (restante)</span>}</td>
+                  <td className="py-2 px-3">{monthTitle(r.month)}{r.month === engine.currentMonth && <span className="text-[11px] text-fg-3"> (restante)</span>}</td>
                   <td className="py-2 px-3 text-right"><Money value={r.incomeKnown} /></td>
                   <td className="py-2 px-3 text-right"><Money value={r.incomeExtra} /></td>
                   <td className="py-2 px-3 text-right"><Money value={-r.fixedExpenses} /></td>

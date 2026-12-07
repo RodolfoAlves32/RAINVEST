@@ -116,6 +116,12 @@ export function monthLabel(key: MonthKey, short = false): string {
   return short ? `${MONTHS_SHORT[m - 1]}/${String(y).slice(2)}` : `${MONTHS[m - 1]} de ${y}`;
 }
 
+/** Rótulo do mês com inicial maiúscula (ex.: "Janeiro de 2027"). */
+export function monthTitle(key: MonthKey): string {
+  const l = monthLabel(key);
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
+
 export const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function monthRange(from: MonthKey, to: MonthKey): MonthKey[] {

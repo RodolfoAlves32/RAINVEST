@@ -9,7 +9,7 @@ import { formatMoney, formatMoneyCompact } from "@/lib/money";
 
 export interface Series { key: string; label: string; color: string; dashed?: boolean }
 
-type Row = Record<string, string | number | null | undefined>;
+type Row = Record<string, string | number | boolean | null | undefined>;
 
 /** Cartão de gráfico com alternância para tabela (os dados também ficam acessíveis sem cor). */
 export function ChartCard({ title, description, children, table, action, className, empty }: { title: string; description?: React.ReactNode; children: React.ReactNode; table?: { columns: string[]; rows: (string | number)[][] }; action?: React.ReactNode; className?: string; empty?: boolean }) {

@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   RA Invest — tokens de design
+   Preto/grafite + branco + verde-esmeralda. Tema escuro é o padrão.
+------------------------------------------------------------------- */
+:root {
+  --bg: #f6f7f7;
+  --surface: #ffffff;
+  --surface-2: #f1f3f3;
+  --surface-3: #e8ebeb;
+  --border: #e2e6e6;
+  --border-strong: #cfd5d5;
+  --text: #0c0f10;
+  --text-2: #4b5557;
+  --text-3: #7a8486;
+  --brand: #059669;
+  --brand-strong: #047857;
+  --brand-soft: #e6f6ef;
+  --brand-fg: #ffffff;
+  --positive: #047857;
+  --negative: #c2410c;
+  --warning: #b45309;
+  --critical: #b91c1c;
+  --info: #1d4ed8;
+  --ring: rgba(5, 150, 105, 0.35);
+  /* gráficos (validados para CVD) */
+  --chart-1: #059669;
+  --chart-2: #f47230;
+  --chart-3: #6a4ce2;
+  --chart-4: #257de0;
+  --chart-grid: #e8ebeb;
+  --chart-axis: #7a8486;
+  --shadow: 0 1px 2px rgba(12, 15, 16, 0.04), 0 4px 16px rgba(12, 15, 16, 0.04);
+}
+
+.dark {
+  --bg: #08090a;
+  --surface: #0f1112;
+  --surface-2: #15181a;
+  --surface-3: #1c2023;
+  --border: #22272a;
+  --border-strong: #30363a;
+  --text: #eceff0;
+  --text-2: #a3abae;
+  --text-3: #6d767a;
+  --brand: #10b981;
+  --brand-strong: #34d399;
+  --brand-soft: rgba(16, 185, 129, 0.12);
+  --brand-fg: #04130d;
+  --positive: #34d399;
+  --negative: #f0884f;
+  --warning: #f5b544;
+  --critical: #f87171;
+  --info: #60a5fa;
+  --ring: rgba(16, 185, 129, 0.4);
+  --chart-1: #10b981;
+  --chart-2: #e76624;
+  --chart-3: #9887ef;
+  --chart-4: #338ced;
+  --chart-grid: #1c2023;
+  --chart-axis: #6d767a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-info: var(--info);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+* { border-color: var(--border); }
+::selection { background: var(--brand-soft); color: var(--text); }
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; letter-spacing: -0.01em; }
+
+/* valores ocultos pelo modo privacidade */
+.privacy .money-value { filter: blur(7px); user-select: none; }
+.money-value { transition: filter .2s ease; }
+
+/* transição suave entre páginas */
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in .28s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.98); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+.overlay-in { animation: fade-in .15s ease both; }
+.dialog-in { animation: pop-in .18s cubic-bezier(.2,.7,.2,1) both; }
+@media (max-width: 639px) { .dialog-in { animation: sheet-in .22s cubic-bezier(.2,.7,.2,1) both; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .dialog-in, .overlay-in { animation: none; }
+}
+
+/* barras de rolagem discretas */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; cursor: pointer; }
+.dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+.recharts-wrapper .recharts-surface { overflow: visible; }
+.recharts-tooltip-cursor { fill: var(--surface-3); }

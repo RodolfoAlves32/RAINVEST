@@ -150,7 +150,7 @@ export function generateInsights(engine: Engine): Insight[] {
   // 11. Orçamentos estourados
   for (const b of budgetRows(engine, currentMonth)) {
     if (b.level === "over") out.push({ id: `budget:${b.budgetId}`, area: "Orçamento", severity: "critical", title: `Orçamento de ${engine.categoryName(b.categoryId)} ultrapassado`, description: `Utilizado ${formatMoney(b.used)} de ${formatMoney(b.planned)} (${formatPercent(b.pct)}).` });
-    else if (b.projected > b.planned && b.level !== "over") out.push({ id: `budget-proj:${b.budgetId}`, area: "Orçamento", severity: "warning", title: `${engine.categoryName(b.categoryId)} tende a ultrapassar o orçamento`, description: `No ritmo atual, a projeção é de ${formatMoney(b.projected)} para um limite de ${formatMoney(b.planned)}.` });
+    else if (b.projected > b.planned) out.push({ id: `budget-proj:${b.budgetId}`, area: "Orçamento", severity: "warning", title: `${engine.categoryName(b.categoryId)} tende a ultrapassar o orçamento`, description: `No ritmo atual, a projeção é de ${formatMoney(b.projected)} para um limite de ${formatMoney(b.planned)}.` });
   }
 
   const order: Record<InsightSeverity, number> = { critical: 0, warning: 1, info: 2, positive: 3 };

@@ -48,30 +48,42 @@ async function createPgDb(url: string): Promise<Db> {
   };
 }
 
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Converte os tipos devolvidos pelo PGlite para o mesmo formato usado com `pg`. */
+function normalizeRows(rows: Record<string, unknown>[], fields: { name: string; dataTypeID: number }[]) {
+  const conv = fields.filter((f) => [INT8, NUMERIC, DATE, TIMESTAMPTZ, TIMESTAMP].includes(f.dataTypeID));
+  if (!conv.length) return rows;
+  for (const r of rows) {
+    for (const f of conv) {
+      const v = r[f.name];
+      if (v === null || v === undefined) continue;
+      if (f.dataTypeID === INT8 || f.dataTypeID === NUMERIC) r[f.name] = Number(v);
+      else if (f.dataTypeID === DATE) r[f.name] = v instanceof Date ? `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}` : String(v).slice(0, 10);
+      else r[f.name] = v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString();
+    }
+  }
+  return rows;
+}
+
 async function createPgliteDb(dir: string | undefined): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   if (dir) fs.mkdirSync(dir, { recursive: true });
-  const db = new PGlite(dir, {
-    parsers: {
-      [INT8]: (v: string) => Number(v),
-      [NUMERIC]: (v: string) => Number(v),
-      [DATE]: (v: string) => v,
-      [TIMESTAMPTZ]: (v: string) => new Date(v).toISOString(),
-      [TIMESTAMP]: (v: string) => new Date(v).toISOString(),
-    },
-  });
+  const db = new PGlite(dir);
   await db.waitReady;
   // PGlite é uma conexão única: serializamos as transações para evitar intercalação.
   let chain: Promise<unknown> = Promise.resolve();
-  const wrap = (q: { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[] }> }): Queryable => ({
-    query: (sql, params) => q.query(sql, params) as never,
-  });
+  type RawQ = { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[]; fields: { name: string; dataTypeID: number }[] }> };
+  const run = async (q: RawQ, sql: string, params?: unknown[]) => {
+    const res = await q.query(sql, params);
+    return { rows: normalizeRows(res.rows as Record<string, unknown>[], res.fields) };
+  };
+  const wrap = (q: RawQ): Queryable => ({ query: (sql, params) => run(q, sql, params) as never });
   return {
-    query: (sql, params) => db.query(sql, params) as never,
+    query: (sql, params) => run(db as unknown as RawQ, sql, params) as never,
     tx<T>(fn: (q: Queryable) => Promise<T>) {
-      const run = chain.then(() => db.transaction((t) => fn(wrap(t))));
-      chain = run.catch(() => undefined);
-      return run as Promise<T>;
+      const p = chain.then(() => db.transaction((t) => fn(wrap(t as unknown as RawQ))));
+      chain = p.catch(() => undefined);
+      return p as Promise<T>;
     },
     close: () => db.close(),
   };

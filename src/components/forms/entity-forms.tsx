@@ -1,5 +1,6 @@
 "use client";
 
+import { isNativeApp, saveFileNative } from "@/lib/client/native";
 import * as React from "react";
 import { useForm, useWatch, type DefaultValues, type FieldValues, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +8,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Paperclip, Trash2, Download } from "lucide-react";
 import * as S from "@/lib/validation/schemas";
-import { api, request, refreshData } from "@/lib/client/api";
+import { api, request, refreshData, errorMessage } from "@/lib/client/api";
 import { useFinance } from "@/components/providers";
 import { Button, Badge, Money, Field, Input, cn } from "@/components/ui";
 import { MoneyField, TextField, DateField, SelectField, SwitchField, TextareaField, ColorField, Grid, handleServerError, type Option } from "./fields";
@@ -279,7 +280,11 @@ function Attachments({ txId }: { txId: string }) {
           <Paperclip className="size-4 text-fg-3" />
           <span className="flex-1 truncate">{a.filename}</span>
           <span className="text-xs text-fg-3">{(a.size / 1024).toFixed(0)} KB</span>
-          <a href={`/api/attachments/${a.id}`} target="_blank" rel="noreferrer" className="p-1 text-fg-3 hover:text-fg" aria-label="Abrir"><Download className="size-4" /></a>
+          <a href={`/api/attachments/${a.id}`} target="_blank" rel="noreferrer" className="p-1 text-fg-3 hover:text-fg" aria-label="Abrir" onClick={async (e) => {
+            if (!isNativeApp()) return;
+            e.preventDefault();
+            try { const r = await fetch(`/api/attachments/${a.id}`); if (!r.ok) throw new Error("Não foi possível abrir o anexo"); await saveFileNative(await r.blob(), a.filename); } catch (err) { toast.error(errorMessage(err)); }
+          }}><Download className="size-4" /></a>
           <button type="button" className="p-1 text-fg-3 hover:text-critical" aria-label="Remover anexo" onClick={async () => { await request("DELETE", `/api/attachments/${a.id}`); load(); refreshData(); }}><Trash2 className="size-4" /></button>
         </div>
       ))}

@@ -253,7 +253,7 @@ export function Modal({ open, onOpenChange, title, description, children, footer
         <DialogPrimitive.Content
           className={cn(
             "fixed z-50 flex flex-col bg-surface border border-border shadow-2xl dialog-in focus:outline-none",
-            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl",
+            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:pb-0",
             "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:w-[calc(100vw-2rem)] sm:max-h-[88dvh] sm:rounded-2xl",
             w,
           )}

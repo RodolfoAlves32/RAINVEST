@@ -51,7 +51,7 @@ function Shell({ userName, children }: { userName: string; children: React.React
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40">
           <div className="absolute inset-0 bg-black/60 overlay-in" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface border-r border-border flex flex-col page-enter">
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface border-r border-border flex flex-col page-enter pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
             <div className="h-16 flex items-center justify-between px-5 border-b border-border">
               <Logo />
               <button onClick={() => setMobileOpen(false)} className="p-1.5 text-fg-3" aria-label="Fechar menu"><X className="size-5" /></button>
@@ -141,7 +141,7 @@ function TopBar({ userName, onMenu }: { userName: string; onMenu: () => void }) 
     return buildNotifications(engine).filter((n) => !states.has(n.key)).length;
   }, [engine, data]);
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-border bg-bg/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 h-16 box-content pt-[env(safe-area-inset-top)] border-b border-border bg-bg/85 backdrop-blur-md">
       <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center gap-2 max-w-[1440px] mx-auto">
         <button onClick={onMenu} className="lg:hidden p-2 -ml-2 text-fg-2" aria-label="Abrir menu"><Menu className="size-5" /></button>
         <div className="lg:hidden"><LogoMark className="size-7" /></div>

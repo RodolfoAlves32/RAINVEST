@@ -31,6 +31,25 @@ npm start                 # porta 3000 (use PORT=xxxx para mudar)
 
 Em produção, use um PostgreSQL gerenciado via `DATABASE_URL` e sirva o app por **HTTPS**: o cookie de sessão é `Secure` quando `NODE_ENV=production`.
 
+## App Android
+
+O app Android usa **Capacitor 8**. Ele abre o RA Invest publicado num WebView nativo, com ícone, splash e barra de status próprios. As telas, as regras e os dados são os mesmos do site, e toda atualização publicada vale no app na hora.
+
+O APK é compilado pelo **GitHub Actions** (`.github/workflows/android.yml`) a cada push em `main`. O resultado fica no release **`android-latest`**, para baixar direto no celular.
+
+1. Publique o site (por exemplo, Vercel + Supabase).
+2. Se o endereço não for `https://rainvest.vercel.app`, crie a variável de repositório `APP_URL` em *Settings → Secrets and variables → Actions → Variables* e rode o workflow de novo (*Actions → App Android → Run workflow*).
+3. No celular, abra *Releases → android-latest*, baixe `RA-Invest.apk` e permita a instalação de apps dessa fonte.
+
+Detalhes:
+
+- **Downloads:** no app, relatórios (PDF/Excel/CSV), backup e anexos são salvos pela folha de compartilhamento do Android (`src/lib/client/native.ts`).
+- **Sem conexão:** o app mostra `mobile/www/offline.html`. Nenhum dado financeiro fica no aparelho, e o backup automático do Android está desativado.
+- **Assinatura:** o APK de teste usa uma chave fixa versionada (`android/app/ra-invest-test.keystore`), para que cada versão nova instale por cima da anterior. Para publicar na Play Store, gere uma chave privada e informe-a pelos segredos `ANDROID_KEYSTORE_*`, lidos em `android/app/build.gradle`.
+- **Ícones e splash:** são gerados por `node scripts/android-assets.mjs`.
+- **Build local** (exige JDK 21 e Android SDK): `npx cap sync android && cd android && ./gradlew assembleDebug`.
+- **iPhone:** instale pelo Safari (*Compartilhar → Adicionar à Tela de Início*). Um app iOS nativo exige Mac e conta Apple Developer.
+
 ## Configuração (`.env`)
 
 | Variável | Obrigatória | Descrição |

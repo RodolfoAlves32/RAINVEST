@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Download, FileUp, History, Landmark, RotateCcw, ShieldCheck, Upload } from "lucide-react";
 import { useFinance } from "@/components/providers";
 import { PageHeader, Card, CardHeader, Field, Select, Button, Badge, Money, EmptyState, Tabs, useConfirm, cn } from "@/components/ui";
+import { downloadBackup } from "@/lib/client/export";
 import { api, errorMessage } from "@/lib/client/api";
 import { applyMapping, autoCategorize, findDuplicate, guessMapping, parseOFX, type ColumnMapping, type ImportRow } from "@/lib/importers";
 import { formatDate } from "@/lib/dates";
@@ -278,7 +279,7 @@ function BackupPanel() {
       <Card>
         <CardHeader title="Backup completo" description="Arquivo JSON com todos os seus dados (contas, lançamentos, cartões, investimentos, anexos…). Não inclui senha nem sessões." />
         <div className="px-5 pb-5 flex flex-wrap gap-2">
-          <Button onClick={() => { window.location.href = "/api/backup"; }}><Download className="size-4" /> Baixar backup</Button>
+          <Button onClick={() => downloadBackup().catch((e) => toast.error(errorMessage(e)))}><Download className="size-4" /> Baixar backup</Button>
           <input ref={ref} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { restore(e.target.files?.[0]); e.target.value = ""; }} />
           <Button variant="secondary" loading={busy} onClick={() => ref.current?.click()}><Upload className="size-4" /> Restaurar de arquivo</Button>
         </div>

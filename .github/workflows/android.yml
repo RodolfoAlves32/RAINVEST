@@ -1,0 +1,66 @@
+name: App Android (APK)
+
+# Gera o APK do RA Invest a cada alteração em main e publica no release "android-latest",
+# para baixar direto no celular.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Endereço do RA Invest publicado (Vercel). Para trocar: Settings → Secrets and variables → Actions → Variables → APP_URL
+      CAP_SERVER_URL: ${{ vars.APP_URL || 'https://rainvest.vercel.app' }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Sincronizar projeto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/RA-Invest.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RA-Invest-apk-${{ github.run_number }}
+          path: RA-Invest.apk
+
+      - name: Publicar no release "android-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest RA-Invest.apk \
+            --title "RA Invest para Android (versão 1.0.${{ github.run_number }})" \
+            --notes "APK de teste gerado automaticamente a partir de ${GITHUB_SHA::7}. Servidor: ${CAP_SERVER_URL}. Para instalar: abra este link no celular, baixe RA-Invest.apk e permita a instalação de apps desta fonte." \
+            --prerelease --target "$GITHUB_SHA"

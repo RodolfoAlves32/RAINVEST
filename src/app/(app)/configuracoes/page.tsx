@@ -11,6 +11,7 @@ import { useFinance, useTheme } from "@/components/providers";
 import { PageHeader, Card, CardHeader, Field, Input, Select, Button, Switch, Badge, Dot, RowMenu, Tabs, useConfirm, cn } from "@/components/ui";
 import { useForms } from "@/components/forms/form-host";
 import { handleServerError } from "@/components/forms/fields";
+import { downloadBackup } from "@/lib/client/export";
 import { api, errorMessage, request } from "@/lib/client/api";
 import { NOTIFICATION_TYPES, defaultNotificationPrefs } from "@/lib/finance/notifications";
 import { changePasswordSchema, deleteAccountSchema } from "@/lib/validation/schemas";
@@ -180,7 +181,7 @@ function DataPrivacy() {
       <CardHeader title="Seus dados" description="Exporte tudo o que está armazenado na sua conta ou exclua a conta definitivamente." />
       <div className="px-5 pb-5 space-y-5">
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => { window.location.href = "/api/backup"; }}><Download className="size-4" /> Exportar meus dados (JSON)</Button>
+          <Button variant="secondary" onClick={() => downloadBackup().catch((e) => toast.error(errorMessage(e)))}><Download className="size-4" /> Exportar meus dados (JSON)</Button>
           <Button variant="ghost" onClick={() => router.push("/importacao")}>Backup e restauração</Button>
         </div>
         <form className="rounded-lg border border-critical/30 bg-critical/5 p-4 space-y-3" noValidate onSubmit={f.handleSubmit(async (v) => {

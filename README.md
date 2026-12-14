@@ -38,7 +38,7 @@ O app Android usa **Capacitor 8**. Ele abre o RA Invest publicado num WebView na
 O APK é compilado pelo **GitHub Actions** (`.github/workflows/android.yml`) a cada push em `main`. O resultado fica no release **`android-latest`**, para baixar direto no celular.
 
 1. Publique o site (por exemplo, Vercel + Supabase).
-2. Se o endereço não for `https://rainvest.vercel.app`, crie a variável de repositório `APP_URL` em *Settings → Secrets and variables → Actions → Variables* e rode o workflow de novo (*Actions → App Android → Run workflow*).
+2. Crie a variável de repositório **`APP_URL`** com o endereço https do **seu** site publicado, em *Settings → Secrets and variables → Actions → Variables*, e rode o workflow (*Actions → App Android → Run workflow*). Sem ela, o build falha de propósito e nenhum APK é publicado, porque o app nunca deve abrir um servidor que não seja o seu.
 3. No celular, abra *Releases → android-latest*, baixe `RA-Invest.apk` e permita a instalação de apps dessa fonte.
 
 Detalhes:

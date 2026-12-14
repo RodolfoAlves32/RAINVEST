@@ -19,11 +19,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Endereço do RA Invest publicado (Vercel). Para trocar: Settings → Secrets and variables → Actions → Variables → APP_URL
-      CAP_SERVER_URL: ${{ vars.APP_URL || 'https://rainvest.vercel.app' }}
+      # Endereço do SEU RA Invest publicado (ex.: Vercel). Obrigatório, sem valor padrão:
+      # Settings → Secrets and variables → Actions → Variables → APP_URL
+      CAP_SERVER_URL: ${{ vars.APP_URL }}
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
+      - name: Verificar endereço do servidor (APP_URL)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$CAP_SERVER_URL" ] || [[ "$CAP_SERVER_URL" != https://* ]]; then
+            # nunca deixar disponível um APK apontando para um servidor que não é o seu
+            gh release delete android-latest --yes --cleanup-tag || true
+            echo "::error::Defina a variável de repositório APP_URL com o endereço https do SEU RA Invest publicado (Settings → Secrets and variables → Actions → Variables) e rode o workflow de novo."
+            exit 1
+          fi
+          echo "Servidor do app: $CAP_SERVER_URL"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4

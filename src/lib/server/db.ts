@@ -26,8 +26,16 @@ async function createPgDb(url: string): Promise<Db> {
   pg.types.setTypeParser(NUMERIC, (v: string) => Number(v));
   pg.types.setTypeParser(DATE, (v: string) => v);
   pg.types.setTypeParser(TIMESTAMPTZ, (v: string) => new Date(v).toISOString());
-  const needsSsl = /sslmode=require|supabase\.co|neon\.tech/.test(url);
-  const pool = new pg.Pool({ connectionString: url, max: 10, ssl: needsSsl ? { rejectUnauthorized: false } : undefined });
+  const parsed = new URL(url);
+  const sslmode = parsed.searchParams.get("sslmode");
+  const needsSsl = (sslmode !== null && sslmode !== "disable") || /supabase\.(co|com)|neon\.tech/.test(parsed.hostname);
+  // parâmetros ssl* na URL sobrescreveriam a configuração abaixo no driver pg
+  for (const k of ["sslmode", "sslcert", "sslkey", "sslrootcert"]) parsed.searchParams.delete(k);
+  const pool = new pg.Pool({
+    connectionString: parsed.toString(),
+    max: process.env.VERCEL ? 3 : 10, // serverless: poucas conexões por instância (use o pooler do provedor)
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+  });
   return {
     query: (sql, params) => pool.query(sql, params as unknown[]) as never,
     async tx(fn) {
@@ -90,7 +98,12 @@ async function createPgliteDb(dir: string | undefined): Promise<Db> {
 }
 
 export async function runMigrations(db: Db) {
-  await db.query(`CREATE TABLE IF NOT EXISTS _migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
+  try {
+    await db.query(`CREATE TABLE IF NOT EXISTS _migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);
+  } catch (e) {
+    // outra instância criou a tabela ao mesmo tempo (cold starts simultâneos em serverless)
+    if (!["23505", "42P07"].includes((e as { code?: string }).code ?? "")) throw e;
+  }
   const dir = path.join(process.cwd(), "db", "migrations");
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
   const { rows } = await db.query<{ name: string }>(`SELECT name FROM _migrations`);
@@ -99,7 +112,10 @@ export async function runMigrations(db: Db) {
     if (applied.has(f)) continue;
     const sql = fs.readFileSync(path.join(dir, f), "utf8");
     await db.tx(async (q) => {
-      // executa o arquivo inteiro (várias instruções)
+      // trava global: só uma instância aplica migrações por vez; as demais esperam e pulam o que já foi aplicado
+      await q.query(`SELECT pg_advisory_xact_lock(727401)`);
+      const done = await q.query(`SELECT 1 FROM _migrations WHERE name = $1`, [f]);
+      if (done.rows.length) return;
       for (const stmt of splitSql(sql)) await q.query(stmt);
       await q.query(`INSERT INTO _migrations(name) VALUES ($1)`, [f]);
     });
